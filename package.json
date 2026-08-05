@@ -1,0 +1,36 @@
+{
+  "name": "playwright-homework",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "homepage": "https://github.com/yaroslavmanko45-spec/playwright-homework#readme",
+  "bugs": {
+    "url": "https://github.com/yaroslavmanko45-spec/playwright-homework/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaroslavmanko45-spec/playwright-homework.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.1.2"
+  },
+  "directories": {
+    "test": "tests"
+  },
+  "dependencies": {
+    "playwright": "^1.62.1",
+    "playwright-core": "^1.62.1",
+    "undici-types": "^8.3.0"
+  }
+}
