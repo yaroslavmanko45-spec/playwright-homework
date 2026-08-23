@@ -1,21 +1,27 @@
 import { test, expect } from '@playwright/test';
+import { RegistrationPage } from '../pages/registration.page';
+    
 
+let registrationPage: RegistrationPage;
 
 test.beforeEach( async({ page }) =>{
     await page.goto(`/`)
     await page.getByRole(`button`, { name: `Sign Up` }).click();
+    registrationPage = new RegistrationPage(page);
 })
 
 
 
 test.describe(`Positive registration`, () => {
     test(`Registration`, async({ page }) =>{
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="name"]`).fill(`Yaroslav`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="lastName"]`).fill(`Manko`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="email"]`).fill(`aqa-registration+8@test.com`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="password"]`).fill(`Test1234`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="repeatPassword"]`).fill(`Test1234`)
-        await page.locator(`.modal-content`).locator(`.btn-primary`).click();
+        await registrationPage.fillForm({
+            name: `Yaroslav`,
+            lastName: `Manko`,
+            email: `aqa-registration+100@test.com`,
+            password: `Test1234`,
+            repeatPassword: `Test1234`,
+        });
+        await registrationPage.submit();
         await expect(page.locator(`h1`, { hasText: `Garage` })).toBeVisible();
     })
 
@@ -23,7 +29,7 @@ test.describe(`Positive registration`, () => {
 
 test.describe(`Negative registration`, () => {
     test(`Registration with empty input Name`, async({ page }) =>{
-        const nameInput = page.locator(`.modal-content`).locator(`input[formcontrolname="name"]`);
+        const nameInput = registrationPage.nameInput;
         await nameInput.fill(``)
         await nameInput.blur();
         await expect(page.getByText('Name required')).toBeVisible();
@@ -31,19 +37,19 @@ test.describe(`Negative registration`, () => {
     })
 
     test(`Registration with invalid name`, async({ page }) =>{
-        const nameInput = page.locator(`.modal-content`).locator(`input[formcontrolname="name"]`);
+        const nameInput = registrationPage.nameInput;
         await nameInput.fill(`123646`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="lastName"]`).fill(`Manko`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="email"]`).fill(`aqa-registration+4@test.com`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="password"]`).fill(`Test1234`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="repeatPassword"]`).fill(`Test1234`)
+        await registrationPage.lastNameInput.fill(`Manko`)
+        await registrationPage.emailInput.fill(`aqa-registration+4@test.com`)
+        await registrationPage.passwordInput.fill(`Test1234`)
+        await registrationPage.repeatPasswordInput.fill(`Test1234`)
         await nameInput.blur();
         await expect(nameInput).toHaveCSS('border-color', 'rgb(220, 53, 69)');
         
     })
 
     test(`Registration with invalid email`, async({ page }) =>{
-        const emailInput = page.getByLabel('Email');
+        const emailInput = registrationPage.emailInput;
         await emailInput.fill('q45rwertqerwtqwet');
         await emailInput.blur();
         await expect(page.getByText('Email is incorrect')).toBeVisible();
@@ -52,21 +58,23 @@ test.describe(`Negative registration`, () => {
 
 
     test(`Registration with existing user`, async({ page }) =>{
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="name"]`).fill(`Yaroslav`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="lastName"]`).fill(`Manko`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="email"]`).fill(`aqa-registration+4@test.com`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="password"]`).fill(`Test1234`)
-        await page.locator(`.modal-content`).locator(`input[formcontrolname="repeatPassword"]`).fill(`Test1234`)
-        await page.locator(`.modal-content`).locator(`.btn-primary`).click();
+        await registrationPage.fillForm({
+            name: `Yaroslav`,
+            lastName: `Manko`,
+            email: `aqa-registration+4@test.com`,
+            password: `Test1234`,
+            repeatPassword: `Test1234`,
+        });
+        await registrationPage.submit();
         const errorMessage = page.getByText('User already exists');
         await expect(errorMessage).toBeVisible();
         await expect(errorMessage).toHaveCSS('background-color', 'rgb(248, 215, 218)');
     })
 
     test(`Registration with invalid password`, async({ page }) =>{
-        const passwordInput = page.locator(`.modal-content`).locator(`input[formcontrolname="password"]`);
+        const passwordInput = registrationPage.passwordInput;
         await passwordInput.fill(`Test1234`);
-        const repeatPasswordInput = page.locator(`.modal-content`).locator(`input[formcontrolname="repeatPassword"]`);
+        const repeatPasswordInput = registrationPage.repeatPasswordInput;
         await repeatPasswordInput.fill(`Test1234666`);
         await repeatPasswordInput.blur();
         await expect(page.getByText('Passwords do not match')).toBeVisible();
