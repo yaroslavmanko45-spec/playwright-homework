@@ -15,11 +15,11 @@ test.beforeEach( async({ page }) =>{
 test.describe(`Positive registration`, () => {
     test(`Registration`, async({ page }) =>{
         await registrationPage.fillForm({
-            name: `Yaroslav`,
-            lastName: `Manko`,
-            email: `aqa-registration+100@test.com`,
-            password: `Test1234`,
-            repeatPassword: `Test1234`,
+            name: process.env.TEST_USER_NAME!,
+            lastName: process.env.TEST_USER_LAST_NAME!,
+            email: process.env.TEST_USER_EMAIL!,
+            password: process.env.TEST_USER_PASSWORD!,
+            repeatPassword: process.env.TEST_USER_REPEAT_PASSWORD!,
         });
         await registrationPage.submit();
         await expect(page.locator(`h1`, { hasText: `Garage` })).toBeVisible();
@@ -38,11 +38,11 @@ test.describe(`Negative registration`, () => {
 
     test(`Registration with invalid name`, async({ page }) =>{
         const nameInput = registrationPage.nameInput;
-        await nameInput.fill(`123646`)
-        await registrationPage.lastNameInput.fill(`Manko`)
-        await registrationPage.emailInput.fill(`aqa-registration+4@test.com`)
-        await registrationPage.passwordInput.fill(`Test1234`)
-        await registrationPage.repeatPasswordInput.fill(`Test1234`)
+        await nameInput.fill(process.env.TEST_USER_INVALID_NAME!)
+        await registrationPage.lastNameInput.fill(process.env.TEST_USER_LAST_NAME!)
+        await registrationPage.emailInput.fill(process.env.TEST_USER_INVALID_EMAIL!)
+        await registrationPage.passwordInput.fill(process.env.TEST_USER_PASSWORD!)
+        await registrationPage.repeatPasswordInput.fill(process.env.TEST_USER_REPEAT_PASSWORD!)
         await nameInput.blur();
         await expect(nameInput).toHaveCSS('border-color', 'rgb(220, 53, 69)');
         
@@ -50,7 +50,7 @@ test.describe(`Negative registration`, () => {
 
     test(`Registration with invalid email`, async({ page }) =>{
         const emailInput = registrationPage.emailInput;
-        await emailInput.fill('q45rwertqerwtqwet');
+        await emailInput.fill(process.env.TEST_USER_INVALID_EMAIL!);
         await emailInput.blur();
         await expect(page.getByText('Email is incorrect')).toBeVisible();
         await expect(emailInput).toHaveCSS('border-color', 'rgb(220, 53, 69)');
@@ -59,11 +59,11 @@ test.describe(`Negative registration`, () => {
 
     test(`Registration with existing user`, async({ page }) =>{
         await registrationPage.fillForm({
-            name: `Yaroslav`,
-            lastName: `Manko`,
-            email: `aqa-registration+4@test.com`,
-            password: `Test1234`,
-            repeatPassword: `Test1234`,
+            name: process.env.TEST_USER_NAME!,
+            lastName: process.env.TEST_USER_LAST_NAME!,
+            email: process.env.TEST_USER_INVALID_EMAIL!,
+            password: process.env.TEST_USER_PASSWORD!,
+            repeatPassword: process.env.TEST_USER_INVALID_REPEAT_PASSWORD!,
         });
         await registrationPage.submit();
         const errorMessage = page.getByText('User already exists');
@@ -73,9 +73,9 @@ test.describe(`Negative registration`, () => {
 
     test(`Registration with invalid password`, async({ page }) =>{
         const passwordInput = registrationPage.passwordInput;
-        await passwordInput.fill(`Test1234`);
+        await passwordInput.fill(process.env.TEST_USER_PASSWORD!);
         const repeatPasswordInput = registrationPage.repeatPasswordInput;
-        await repeatPasswordInput.fill(`Test1234666`);
+        await repeatPasswordInput.fill(process.env.TEST_USER_INVALID_REPEAT_PASSWORD!);
         await repeatPasswordInput.blur();
         await expect(page.getByText('Passwords do not match')).toBeVisible();
         await expect(repeatPasswordInput).toHaveCSS('border-color', 'rgb(220, 53, 69)');
